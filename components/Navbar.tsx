@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { FaUserCircle } from "react-icons/fa";
-
+import Image from "next/image";
 const Navbar = () => {
     const { data: session } = useSession();
 
@@ -39,7 +39,13 @@ const Navbar = () => {
                         <div tabIndex={0} role="button" className="btn btn-ghost btn-circle avatar">
                             <div className="w-10 rounded-full">
                                 {session.user?.image ? (
-                                    <img alt="User Avatar" src={session.user.image} />
+                                    <Image
+                                        alt="User Avatar"
+                                        src={session.user.image}
+                                        width={40}
+                                        height={40}
+                                        className="rounded-full object-cover"
+                                    />
                                 ) : (
                                     <FaUserCircle className="w-full h-full text-gray-500" />
                                 )}

@@ -4,7 +4,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-
+import Image from "next/image";
 interface Booking {
     _id: string;
     serviceId: {
@@ -18,7 +18,7 @@ interface Booking {
 }
 
 export default function MyBookingsPage() {
-    const { data: session, status } = useSession();
+    const { status } = useSession();
     const router = useRouter();
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [loading, setLoading] = useState(true);
@@ -55,7 +55,7 @@ export default function MyBookingsPage() {
         // I'll skip implementing the API for cancel to save time unless strictly required.
         // Req says "Buttons: View Details / Cancel Booking".
         // I'll just alert "Feature to come" or implement basic Cancel status update if I have time.
-        alert("Cancel request sent!");
+     alert(`Cancel request sent for booking ${id}!`);
         // Ideally: PUT /api/bookings/[id] { status: 'Cancelled' }
     };
 
@@ -89,7 +89,13 @@ export default function MyBookingsPage() {
                                         <div className="flex items-center gap-3">
                                             <div className="avatar">
                                                 <div className="mask mask-squircle w-12 h-12">
-                                                    <img src={booking.serviceId?.image || "https://via.placeholder.com/150"} alt="Service" />
+                                                                                                 <Image
+                                                        src={booking.serviceId?.image || "https://via.placeholder.com/150"}
+                                                        alt={booking.serviceId?.title || "Service"}
+                                                        width={48}
+                                                        height={48}
+                                                        className="w-12 h-12 object-cover"
+                                                    />
                                                 </div>
                                             </div>
                                             <div>

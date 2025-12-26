@@ -2,9 +2,23 @@ import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import dbConnect from "./dbConnect";
-import User from "../models/User";
+import User, { IUser } from "../models/User";
 import bcrypt from "bcryptjs";
 
+import { JWT } from "next-auth/jwt";
+
+type AuthUser = {
+    id: string;
+    name: string;
+    email: string;
+    image?: string;
+    role?: string;
+};
+
+type TokenWithMeta = JWT & {
+    id?: string;
+    role?: string;
+};
 export const authOptions: NextAuthOptions = {
     providers: [
         GoogleProvider({
@@ -23,13 +37,19 @@ export const authOptions: NextAuthOptions = {
                 }
 
                 await dbConnect();
-                const user = await User.findOne({ email: credentials.email }).select("+password").lean();
+                 const user = await User.findOne({ email: credentials.email })
+                    .select("+password")
+                    .lean<IUser & { password?: string; _id: { toString(): string } }>();
 
                 if (!user) {
                     throw new Error("Invalid credentials");
                 }
 
-                const isMatch = await bcrypt.compare(credentials.password, (user as any).password);
+               if (!user.password) {
+                    throw new Error("Invalid credentials");
+                }
+
+                const isMatch = await bcrypt.compare(credentials.password, user.password);
 
                 if (!isMatch) {
                     throw new Error("Invalid credentials");
@@ -37,12 +57,12 @@ export const authOptions: NextAuthOptions = {
 
                 // Return user object with id string
                 return {
-                    id: (user as any)._id.toString(),
+                     id: user._id.toString(),
                     name: user.name,
                     email: user.email,
                     image: user.image,
                     role: user.role
-                };
+                } satisfies AuthUser;
             },
         }),
     ],
@@ -52,15 +72,18 @@ export const authOptions: NextAuthOptions = {
     callbacks: {
         async jwt({ token, user }) {
             if (user) {
-                token.id = user.id;
-                token.role = (user as any).role;
+                const authUser = user as Partial<AuthUser>;
+                token.id = authUser.id;
+                token.role = authUser.role;
             }
-            return token;
+             return token as TokenWithMeta;
         },
         async session({ session, token }) {
             if (session.user) {
-                (session.user as any).id = token.id;
-                (session.user as any).role = token.role;
+                const tokenWithMeta = token as TokenWithMeta;
+                const userWithMeta = session.user as typeof session.user & { id?: string; role?: string };
+                userWithMeta.id = typeof tokenWithMeta.id === "string" ? tokenWithMeta.id : undefined;
+                userWithMeta.role = typeof tokenWithMeta.role === "string" ? tokenWithMeta.role : undefined;
             }
             return session;
         },

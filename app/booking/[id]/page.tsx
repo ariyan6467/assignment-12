@@ -4,6 +4,18 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+type ServiceResponse = {
+    _id: string;
+    price: number;
+};
+
+type SessionUser = {
+    id?: string;
+    name?: string | null;
+    email?: string | null;
+};
+
+
 export default function BookingPage({ params }: { params: { id: string } }) {
     const { data: session, status } = useSession();
     const router = useRouter();
@@ -37,10 +49,12 @@ export default function BookingPage({ params }: { params: { id: string } }) {
                 // We can reuse the API route GET all and find one, or update API to get one. 
                 // Or just fetch all and filter since we don't have single GET API yet.
                 const res = await fetch("/api/services");
-                const data = await res.json();
-                const s = data.find((item: any) => item._id === params.id);
-                if (s) setServicePrice(s.price);
-            } catch (e) { console.error(e); }
+                  const data: ServiceResponse[] = await res.json();
+                const service = data.find((item) => item._id === params.id);
+                if (service) setServicePrice(service.price);
+            } catch (error) {
+                console.error(error);
+            }
         };
 
         if (params.id) fetchService();
@@ -55,11 +69,19 @@ export default function BookingPage({ params }: { params: { id: string } }) {
         e.preventDefault();
         setLoading(true);
 
+         const sessionUser = session?.user as SessionUser | undefined;
+
+        if (!sessionUser?.id) {
+            setLoading(false);
+            alert("Unable to determine the current user. Please sign in again.");
+            return;
+        }
+
         const bookingData = {
             serviceId: params.id,
-            userId: (session?.user as any).id, // Need to ensure session has ID
-            userName: session?.user?.name,
-            userEmail: session?.user?.email,
+         userId: sessionUser.id, // Need to ensure session has ID
+            userName: sessionUser.name ?? undefined,
+            userEmail: sessionUser.email ?? undefined,
             duration,
             address,
             totalCost,
@@ -78,7 +100,8 @@ export default function BookingPage({ params }: { params: { id: string } }) {
             } else {
                 alert("Booking failed");
             }
-        } catch (e) {
+      } catch (error) {
+            console.error(error);
             alert("Something went wrong");
         } finally {
             setLoading(false);

@@ -4,10 +4,10 @@ import ServiceCard from "../components/ServiceCard";
 import Link from "next/link";
 import { FaUserMd, FaChild, FaBlind } from "react-icons/fa";
 
-async function getServices() {
+async function getServices(): Promise<IService[]> {
     await dbConnect();
     const services = await Service.find({}).lean();
-    return JSON.parse(JSON.stringify(services));
+      return JSON.parse(JSON.stringify(services)) as IService[];
 }
 
 export default async function Home() {
@@ -68,8 +68,8 @@ export default async function Home() {
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {services.slice(0, 3).map((service: any) => (
-                                <ServiceCard key={service._id} service={service} />
+                          {services.slice(0, 3).map((service) => (
+                                <ServiceCard key={service._id.toString()} service={service} />
                             ))}
                         </div>
                     )}
@@ -82,7 +82,7 @@ export default async function Home() {
                     <h2 className="text-4xl font-bold mb-10">What Families Say</h2>
                     <div className="carousel w-full max-w-4xl mx-auto space-x-4 bg-transparent p-4">
                         <div id="item1" className="carousel-item w-full flex flex-col items-center">
-                            <p className="italic text-xl mb-4">"Care.xyz was a lifesaver when I needed a sitter last minute!"</p>
+                            <p className="italic text-xl mb-4">&ldquo;Care.xyz was a lifesaver when I needed a sitter last minute!&rdquo;</p>
                             <span className="font-bold">- Sarah J.</span>
                         </div>
                     </div>

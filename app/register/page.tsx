@@ -66,6 +66,7 @@ export default function RegisterPage() {
                 setError(data.message);
             }
         } catch (error) {
+              console.error(error);
             setError("Something went wrong");
         }
     };

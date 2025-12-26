@@ -77,7 +77,7 @@ export default function LoginPage() {
                         <FaGoogle className="mr-2" /> Continue with Google
                     </button>
                     <div className="text-center mt-4 text-sm">
-                        Don't have an account? <Link href="/register" className="text-primary hover:underline">Register</Link>
+                         Don&apos;t have an account? <Link href="/register" className="text-primary hover:underline">Register</Link>
                     </div>
                 </form>
             </div>

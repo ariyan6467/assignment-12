@@ -1,8 +1,8 @@
-import dbConnect from "../../lib/dbConnect";
-import Service from "../../models/Service";
+import dbConnect from "@/lib/dbConnect";
+import Service from "@/models/Service";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-
+import Image from "next/image";
 interface PageProps {
     params: {
         id: string;
@@ -15,7 +15,8 @@ async function getService(id: string) {
         const service = await Service.findById(id).lean();
         if (!service) return null;
         return JSON.parse(JSON.stringify(service));
-    } catch (e) {
+   } catch (error) {
+        console.error(error);
         return null;
     }
 }
@@ -40,7 +41,15 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         <div className="container mx-auto py-16 px-4">
             <div className="flex flex-col lg:flex-row gap-12 bg-base-100 shadow-xl rounded-2xl overflow-hidden">
                 <div className="lg:w-1/2">
-                    <img src={service.image} alt={service.title} className="w-full h-full object-cover min-h-[400px]" />
+                   <Image
+                        src={service.image}
+                        alt={service.title}
+                        width={800}
+                        height={600}
+                        className="w-full h-full object-cover min-h-[400px]"
+                        sizes="(min-width: 1024px) 50vw, 100vw"
+                        priority
+                    />
                 </div>
                 <div className="lg:w-1/2 p-8 flex flex-col justify-center">
                     <h1 className="text-4xl font-bold mb-4">{service.title}</h1>
